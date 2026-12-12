@@ -66,13 +66,17 @@ The goal is to make attendance management more organized, accessible and efficie
 ## Screenshots
 ### Application Preview
 
-\<p align="center">   \<img src="685860aa-9576-4f24-a2cf-cefab12944e8.jpg" width="85%" alt="QR Attendance Screenshot 1"/> \</p>
+<p align="center">
+  <img src="./685860aa-9576-4f24-a2cf-cefab12944e8.jpg" width="85%" alt="QR Attendance Screenshot 1"/>
+</p>
 
-\<p align="center">   \<img src="7b024f73-215c-4b87-9958-130ae515d5f9.jpg" width="85%" alt="QR Attendance Screenshot 2"/> \</p>
+<p align="center">
+  <img src="./7b024f73-215c-4b87-9958-130ae515d5f9.jpg" width="85%" alt="QR Attendance Screenshot 2"/>
+</p>
 
-\<p align="center">
-&#x20; \<img src="f322204e-1b96-4bff-8f66-70b2b6a8ae8a.jpg" width="85%" alt="QR Attendance Screenshot 3"/>
-\</p>
+<p align="center">
+  <img src="./f322204e-1b96-4bff-8f66-70b2b6a8ae8a.jpg" width="85%" alt="QR Attendance Screenshot 3"/>
+</p>
 
 
 ### Attendance Management
