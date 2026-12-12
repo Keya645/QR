@@ -78,6 +78,16 @@ The goal is to make attendance management more organized, accessible and efficie
   <img src="./f322204e-1b96-4bff-8f66-70b2b6a8ae8a.jpg" width="85%" alt="QR Attendance Screenshot 3"/>
 </p>
 
+# QR Attendance System
+
+A web-based QR Attendance System built using Flask.
+
+##  Live Demo
+
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://qr-attendance-gnns.onrender.com/)
+
+**Live Website:** https://qr-attendance-gnns.onrender.com/
+
 
 ### Attendance Management
 
