@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Overview of your attendance system</p>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card primary">
+        <div class="stat-icon">&#128197;</div>
+        <div class="stat-content">
+            <h3>Total Students</h3>
+            <div class="big">{{ total_students }}</div>
+            <div class="sub">registered students</div>
+        </div>
+    </div>
+    <div class="stat-card secondary">
+        <div class="stat-icon">&#128203;</div>
+        <div class="stat-content">
+            <h3>Total Classes</h3>
+            <div class="big">{{ total_classes }}</div>
+            <div class="sub">active sessions</div>
+        </div>
+    </div>
+    <div class="stat-card accent">
+        <div class="stat-icon">&#128685;</div>
+        <div class="stat-content">
+            <h3>Sessions</h3>
+            <div class="big">{{ total_sessions }}</div>
+            <div class="sub">QR sessions created</div>
+        </div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-icon">&#10004;</div>
+        <div class="stat-content">
+            <h3>Today's Check-ins</h3>
+            <div class="big">{{ today_attendance }}</div>
+            <div class="sub">attendance recorded today</div>
+        </div>
+    </div>
+    <div class="stat-card info">
+        <div class="stat-icon">&#128206;</div>
+        <div class="stat-content">
+            <h3>Avg. Attendance</h3>
+            <div class="big">{{ avg_pct }}%</div>
+            <div class="sub">average across all sessions</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts & Activity -->
+<div class="dashboard-grid">
+    <div class="chart-card">
+        <h2 class="card-title">Attendance Overview</h2>
+        <canvas id="attendanceChart"></canvas>
+    </div>
+    <div class="activity-card">
+        <h2 class="card-title">Recent Activity</h2>
+        <div class="activity-list">
+            {% if recent %}
+            {% for item in recent %}
+            <div class="activity-item">
+                <div class="activity-avatar">&#128100;</div>
+                <div class="activity-info">
+                    <div class="activity-name">{{ item.student_name }}</div>
+                    <div class="activity-class">{{ item.class_name }}</div>
+                    <div class="activity-time">{{ item.checked_in_at }}</div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-activity">
+                <p>No recent activity.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+    <h2 class="card-title">Quick Actions</h2>
+    <div class="action-grid">
+        <a href="{{ url_for('classes') }}" class="action-btn primary">
+            <span class="action-icon">&#128203;</span>
+            <span class="action-label">Manage Classes</span>
+        </a>
+        <a href="{{ url_for('attendance') }}" class="action-btn secondary">
+            <span class="action-icon">&#128203;</span>
+            <span class="action-label">View Attendance</span>
+        </a>
+        {% if current_role == 'student' %}
+        <a href="{{ url_for('scan') }}" class="action-btn accent">
+            <span class="action-icon">&#128247;</span>
+            <span class="action-label">Scan QR Code</span>
+        </a>
+        {% endif %}
+        <a href="{{ url_for('history') }}" class="action-btn info">
+            <span class="action-icon">&#128198;</span>
+            <span class="action-label">My History</span>
+        </a>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('attendanceChart');
+    if (!ctx) return;
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Check-ins per day',
+                data: [12, 19, 15, 25, 22, 30, 28],
+                borderColor: '#8b5cf6',
+                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    ticks: { color: '#666' }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#666' }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

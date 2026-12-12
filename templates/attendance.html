@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Attendance Management</h1>
+    <p>View, search, and export attendance records</p>
+</div>
+
+<div class="filter-card" style="margin-bottom:1.5rem;">
+    <form method="GET" class="filter-row">
+        <div class="input-group" style="min-width:180px;">
+            <label>Class</label>
+            <select name="class">
+                <option value="">All Classes</option>
+                {% for c in classes %}
+                <option value="{{ c['id'] }}" {% if class_filter|string == c['id']|string %}selected{% endif %}>{{ c['name'] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="input-group" style="min-width:160px;">
+            <label>Date</label>
+            <input type="date" name="date" value="{{ date_filter }}">
+        </div>
+        <div class="input-group" style="min-width:200px;flex:1;">
+            <label>Search Student</label>
+            <input type="text" name="search" placeholder="Search by name..." value="{{ search }}">
+        </div>
+        <button type="submit" class="btn primary">Filter</button>
+        <a href="{{ url_for('attendance') }}" class="btn outline">Reset</a>
+        {% if records %}
+        <a href="{{ url_for('export_attendance') }}" class="btn secondary">Export CSV</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if records %}
+<div class="table-card">
+    <div style="overflow-x:auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Class</th>
+                    <th>Checked In At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>{{ r['student_name'] }}</td>
+                    <td>{{ r['class_name'] }}</td>
+                    <td>{{ r['checked_in_at'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="table-footer">{{ records|length }} record{{ 's' if records|length != 1 else '' }} found</div>
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>No attendance records</h3>
+    <p>No records match your filters.</p>
+</div>
+{% endif %}
+{% endblock %}

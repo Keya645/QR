@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Attendance History</h1>
+    <p>Your personal check-in records</p>
+</div>
+
+<div class="history-summary">
+    Total check-ins: <strong>{{ records|length }}</strong>
+</div>
+
+{% if records %}
+<div class="history-list">
+    {% for r in records %}
+    <div class="history-item">
+        <div class="history-info">
+            <div class="history-class">{{ r['class_name'] }}</div>
+            <div class="history-time">{{ r['checked_in_at'] }}</div>
+        </div>
+        <span class="badge active">Present</span>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>No attendance history</h3>
+    <p>Scan a QR code to record your first attendance.</p>
+</div>
+{% endif %}
+{% endblock %}

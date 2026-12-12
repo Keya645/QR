@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Scan QR Code</h1>
+    <p>Scan a class QR code to record your attendance</p>
+</div>
+
+<div class="scan-container">
+    <div class="scan-card">
+        <div class="scan-header">
+            <h2>Camera Scanner</h2>
+            <p class="scan-subtitle">Point your camera at the QR code displayed by your instructor</p>
+        </div>
+        <div class="scan-video-wrapper">
+            <div id="reader"></div>
+        </div>
+        <div class="scan-controls">
+            <button class="btn primary" id="startScan">Start Camera</button>
+            <button class="btn outline" id="stopScan" disabled>Stop Camera</button>
+        </div>
+        <div class="scan-result hidden" id="scanResult">
+            <div id="scanResultMessage"></div>
+        </div>
+    </div>
+
+    <div class="manual-card">
+        <h3>Enter Token Manually</h3>
+        <p>If camera scanning is not available, paste the QR token here:</p>
+        <form id="manualForm">
+            <div class="input-group">
+                <label for="manualToken">QR Token</label>
+                <input type="text" id="manualToken" name="token" placeholder="Paste token here&#8230;" required>
+            </div>
+            <button type="submit" class="btn primary">Verify & Check In</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let html5QrcodeScanner = null;
+    const startBtn = document.getElementById('startScan');
+    const stopBtn = document.getElementById('stopScan');
+    const resultEl = document.getElementById('scanResult');
+    const resultMsg = document.getElementById('scanResultMessage');
+
+    function showResult(success, message) {
+        resultEl.className = 'scan-result ' + (success ? 'success' : 'error');
+        resultEl.classList.remove('hidden');
+        resultMsg.textContent = message;
+        setTimeout(function() { resultEl.classList.add('hidden'); }, 5000);
+    }
+
+    function handleQRScan(token) {
+        fetch('/verify-qr', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: token })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.success) {
+                showResult(true, data.message);
+                if (html5QrcodeScanner) html5QrcodeScanner.clear();
+            } else {
+                showResult(false, data.error || 'Scan failed.');
+            }
+        })
+        .catch(function() {
+            showResult(false, 'Network error.');
+        });
+    }
+
+    startBtn.addEventListener('click', function() {
+        html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+        html5QrcodeScanner.render(function(decodedText) {
+            handleQRScan(decodedText);
+        }, function(errorMessage) {
+            // ignore scanning errors
+        });
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+    });
+
+    stopBtn.addEventListener('click', function() {
+        if (html5QrcodeScanner) {
+            html5QrcodeScanner.clear();
+        }
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+    });
+
+    document.getElementById('manualForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const tokenInput = document.getElementById('manualToken');
+        const token = tokenInput.value.trim();
+        if (!token) return;
+        tokenInput.disabled = true;
+        handleQRScan(token);
+        tokenInput.disabled = false;
+    });
+});
+</script>
+{% endblock %}

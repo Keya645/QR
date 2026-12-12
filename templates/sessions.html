@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header-actions">
+    <a href="{{ url_for('classes') }}" class="btn outline">&#8592; Back to Classes</a>
+</div>
+
+<div class="page-header">
+    <h1>Sessions &#8226; {{ cls['name'] }}</h1>
+    <p>Create and manage QR attendance sessions</p>
+</div>
+
+<div class="filter-card" style="margin-bottom:1.5rem;">
+    <div class="filter-form">
+        <form method="POST" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:flex-end;">
+            <div class="input-group" style="min-width:140px;">
+                <label>Expiration (minutes)</label>
+                <input type="number" name="expiry_minutes" value="10" min="1" max="1440" required>
+            </div>
+            <button type="submit" class="btn primary">Generate Session & QR</button>
+        </form>
+    </div>
+</div>
+
+<div class="page-header" style="margin-bottom:0.5rem;">
+    <h2 style="font-size:1.1rem;">Session History</h2>
+    <p style="font-size:0.9rem;color:var(--ink-soft);">View all QR sessions for this class</p>
+</div>
+
+<div class="session-list">
+    {% if sessions %}
+        {% for s in sessions %}
+        <div class="session-card">
+            <div class="session-qr">
+                {% if s.get('qr_filename') %}
+                <img id="qrImage-{{ s['id'] }}" src="{{ url_for('serve_qr', filename=s['qr_filename']) }}" alt="QR Code" style="width:100%;height:100%;object-fit:contain;">
+                {% else %}
+                <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink-soft);font-size:0.85rem;">QR not generated</div>
+                {% endif %}
+            </div>
+            <div class="session-info">
+                <div>
+                    <h3>Session {{ loop.index }}</h3>
+                    <div class="session-meta">
+                        <span>&#128337; {{ s['created_at'][:16] }}</span>
+                        <span>&#8986; {{ s['expires_at'][:16] }}</span>
+                        <span>&#128197; {{ s['attendee_count'] }} checked in</span>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <span class="badge {{ 'active' if s['is_active'] else 'inactive' }}">
+                        {{ 'Active' if s['is_active'] else 'Closed' }}
+                    </span>
+                    <div style="margin-top:0.5rem;">
+                        {% if s['is_active'] %}
+                        <form method="POST" action="{{ url_for('close_session', session_id=s['id']) }}" style="display:inline;" onsubmit="return confirm('Close this session? No more check-ins will be accepted.')">
+                            <button type="submit" class="btn danger btn-sm btn-close-session" data-session-id="{{ s['id'] }}">Close Session</button>
+                        </form>
+                        {% endif %}
+                        <button class="btn outline btn-sm btn-regen-qr" data-session-id="{{ s['id'] }}">Regenerate QR</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <h3>No sessions yet</h3>
+            <p>Create your first attendance session above.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="detail-header">
+    <div>
+        <h1>{{ cls['name'] }}</h1>
+        <div class="qr-badge">{{ cls['code'] }}</div>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+        <a href="{{ url_for('index') }}" class="btn secondary btn-sm">&#8592; Back to Dashboard</a>
+        <button class="btn primary btn-sm" id="regenerateQrBtn" data-code="{{ cls['code'] }}">&#8635; Regenerate QR</button>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="qr-card">
+        <h2>&#128685; Session QR Code</h2>
+        <div class="qr-display">
+            <img src="{{ url_for('serve_qr', filename=cls['code'] + '.png') }}?v={{ qr_version }}" class="qr-img" id="qrImg" alt="QR Code">
+            <div class="qr-code-text">{{ cls['code'] }}</div>
+            <div class="qr-timer" id="qrTimer">&#9200; Expires in <span id="qrTimeLeft">10:00</span></div>
+        </div>
+        <div class="qr-actions">
+            <button class="btn primary" id="regenerateQrCardBtn" data-code="{{ cls['code'] }}">&#8635; Regenerate Session</button>
+            <button class="btn outline btn-sm btn-icon remove-btn" data-code="{{ cls['code'] }}" title="Remove class">&#128465;</button>
+        </div>
+    </div>
+
+    <div class="attendance-card">
+        <h2>&#128203; Attendance Management</h2>
+        <form id="checkin-form" class="checkin-form">
+            <input type="text" id="student_name" name="student_name" placeholder="Enter student name" required>
+            <button type="submit" class="btn primary">Check In</button>
+        </form>
+        <div id="checkin-message"></div>
+
+        {% if attendance %}
+        <div class="attendance-table-wrap">
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Checked In At</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in attendance %}
+                    <tr>
+                        <td>{{ record['student_name'] }}</td>
+                        <td>{{ record['checked_in_at'] }}</td>
+                        <td><span class="status-badge status-present">Present</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No check-ins yet for this session.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="toast" id="toast">
+    <div class="toast-body">
+        <div class="toast-title" id="toastTitle">Success</div>
+        <div class="toast-msg" id="toastMsg"></div>
+    </div>
+</div>
+{% endblock %}
